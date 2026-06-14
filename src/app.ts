@@ -1,38 +1,46 @@
 import '@awesome.me/webawesome/dist/styles/webawesome.css';
 import '@awesome.me/webawesome/dist/components/tab-group/tab-group.js';
 import '@awesome.me/webawesome/dist/components/input/input.js';
-import { html, LitElement, nothing, type PropertyValues } from "lit";
-import { customElement, state } from "lit/decorators.js";
+import '@awesome.me/webawesome/dist/components/button/button.js';
+import { html, LitElement } from 'lit';
+import { customElement, state } from 'lit/decorators.js';
+import './components/overtime-form';
+import './components/holiday-form';
 
 @customElement('overtime-app')
 export class App extends LitElement {
+  @state()
+  private _apiKey: string = '';
 
-    @state()
-    private _apiKey: string = '';
+  @state()
+  private _hasApiKey: boolean = false;
 
-    handleInput(event: Event): void {
-        const input = event.target as HTMLInputElement;
-        this._apiKey = input.value
-    }
+  render() {
+    return html`
+      <wa-input
+        placeholder="API Key"
+        password-toggle
+        autocomplete="current-password"
+        .value=${this._apiKey}
+        @input=${(e: Event) => {
+          this._apiKey = (e.target as HTMLInputElement).value;
+          this._hasApiKey = this._apiKey.length > 0;
+        }}
+      ></wa-input>
 
-    protected shouldUpdate(changedProperties: PropertyValues): boolean {
-        return (changedProperties.size === 1 && changedProperties.has('_apiKey'));
-    }
-
-    render() {
-        const tabs = html`
+      ${this._hasApiKey ? html`
         <wa-tab-group>
-            <wa-tab panel="overtime">Overtime</wa-tab>
-            <wa-tab panel="holiday">Holiday</wa-tab>
+          <wa-tab panel="overtime">Overtime</wa-tab>
+          <wa-tab panel="holiday">Holiday</wa-tab>
 
-            <wa-tab-panel name="overtime">This is the overtime panel</wa-tab-panel>
-            <wa-tab-panel name="holiday">This is the holiday panel</wa-tab-panel>
+          <wa-tab-panel name="overtime">
+            <overtime-form .apiKey=${this._apiKey}></overtime-form>
+          </wa-tab-panel>
+          <wa-tab-panel name="holiday">
+            <holiday-form .apiKey=${this._apiKey}></holiday-form>
+          </wa-tab-panel>
         </wa-tab-group>
-        `
-
-        return html`
-        <wa-input placeholder="API Key" password-toggle @blur=${this.handleInput}></wa-input>
-        ${this._apiKey ? tabs : nothing}      
+      ` : ''}
     `;
-    }
+  }
 }
